@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b66">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Yoʻldosh — xotirasi zaif yaqinlaringiz uchun joylashuv va kunlik odatlar kuzatuvi">
+<title>Yoʻldosh — xotira kuzatuvi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="lg" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#0f6b66"/><path d="M20 31s-9-7.6-9-14.2A9 9 0 0 1 20 8a9 9 0 0 1 9 8.8C29 23.4 20 31 20 31z" fill="#fff"/><path d="M20 22.5s-4.2-2.8-4.2-5.4a2.3 2.3 0 0 1 4.2-1.3 2.3 2.3 0 0 1 4.2 1.3c0 2.6-4.2 5.4-4.2 5.4z" fill="#e8613c"/></symbol>
+</defs></svg>
+
+<div id="login"><div class="box">
+  <div class="logo"><svg width="44" height="44"><use href="#lg"/></svg>Yoʻldosh</div>
+  <p>Xotirasi zaif yaqinlaringiz uchun joylashuv va kunlik odatlar kuzatuvi</p>
+  <label for="lu">Login</label><input id="lu" autocomplete="username" placeholder="Istalgan login">
+  <label for="lp">Parol</label><input id="lp" type="password" autocomplete="current-password">
+  <button id="lbtn">Kirish</button>
+  <a id="forgot">Parolni unutdingizmi?</a>
+</div></div>
+
+<div id="alarm" role="alert">
+  <b id="alT">Diqqat!</b>
+  <div id="alD"></div>
+  <div class="row">
+    <button id="alOk">Koʻrdim, nazoratga oldim</button>
+    <button id="alMap" class="alt">Xaritada koʻrish</button>
+    <a id="alSms" class="btn-link sm alt" href="sms:">SMS yuborish</a>
+    <a class="btn-link sm alt" href="tel:103">103</a>
+  </div>
+</div>
+
+<div class="mob-bar">
+  <div class="logo"><svg width="28" height="28"><use href="#lg"/></svg>Yoʻldosh</div>
+  <div class="mob-actions">
+    <span class="pill warn" id="mobModeP">Namoyish rejimi</span>
+    <button class="sm install-only" id="mobInstallBtn" title="Ilovani oʻrnatish">📲</button>
+    <button class="ghost sm" id="mobThemeB" title="Kun / tun">🌗</button>
+    <button class="ghost sm" id="mobOutB" title="Chiqish">⎋</button>
+  </div>
+</div>
+
+<div class="app">
+<aside>
+  <div class="logo"><svg width="34" height="34"><use href="#lg"/></svg>Yoʻldosh</div>
+  <nav id="nav">
+    <button data-p="home" class="on"><span class="ico">🏠</span><span>Bosh sahifa</span></button>
+    <button data-p="map"><span class="ico">📍</span><span>Xarita</span></button>
+    <button data-p="rout"><span class="ico">🕒</span><span>Odatlar</span></button>
+    <button data-p="cont"><span class="ico">👨‍👩‍👧</span><span>Yaqinlar</span></button>
+    <button data-p="log"><span class="ico">📋</span><span>Jurnal</span><span class="b" id="logB">0</span></button>
+    <button data-p="ai"><span class="ico">💬</span><span>AI</span></button>
+    <button data-p="dev"><span class="ico">📡</span><span>Qurilma</span></button>
+    <button data-p="set"><span class="ico">⚙️</span><span>Sozlamalar</span></button>
+  </nav>
+  <div class="foot">
+    <span class="pill warn" id="modeP">Namoyish rejimi</span>
+    <button class="sm install-only" id="installBtn">📲 Ilovani oʻrnatish</button>
+    <button class="ghost sm" id="themeB">Kun / tun</button>
+    <button class="ghost sm" id="outB">Chiqish</button>
+  </div>
+</aside>
+
+<main>
+<!-- BOSH SAHIFA -->
+<section id="p-home" class="on">
+  <div class="row" style="justify-content:space-between;margin-bottom:14px">
+    <div><h2 id="hName">Bemor</h2><div class="mut" id="hSub"></div></div>
+    <span class="pill ok" id="hStatus">Xavfsiz hududda</span>
+  </div>
+  <div class="grid4">
+    <div class="stat"><div class="k">Uydan masofa</div><div class="v" id="sDist">0 m</div></div>
+    <div class="stat"><div class="k">Oxirgi signal</div><div class="v" id="sLast">—</div></div>
+    <div class="stat"><div class="k">Qurilma batareyasi</div><div class="v" id="sBat">—</div></div>
+    <div class="stat"><div class="k">Yurak urishi</div><div class="v" id="sHr">—</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="row" style="justify-content:space-between"><h3>Hozirgi joylashuv</h3><span class="mut" id="hCoord"></span></div><div class="map" id="minimap"></div></div>
+    <div>
+      <div class="card"><h3>Bugungi tartib</h3><div class="tl" id="todayTl"></div></div>
+      <div class="card demo"><h3>Namoyish ssenariylari <span class="tag">simulyatsiya</span></h3>
+        <div class="mut">Qurilma ulanmaganda tizim ishini koʻrsatish uchun.</div>
+        <button class="sm" data-s="walk">Oddiy sayr</button><button class="sm" data-s="lost">Adashib qolish</button><button class="sm" data-s="night">Kechasi chiqib ketish</button><button class="sm" data-s="still">Uzoq qimirlamaslik</button><button class="sm bad" data-s="sos">SOS tugma</button><button class="sm ghost" data-s="home">Uyga qaytarish</button>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>Soʻnggi voqealar</h3><button class="ghost sm" data-go="log">Hammasi</button></div><div id="lastEv"></div></div>
+</section>
+
+<!-- XARITA -->
+<section id="p-map">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>Xarita va xavfsiz hudud</h2><div class="mut">Hudud chegarasidan chiqilsa, yaqinlarga darhol xabar boradi. Uy joyini oʻzgartirish uchun tugmani bosib, xaritaga bosing.</div></div>
+      <div class="row">
+        <button class="ghost sm" id="setHome">Xaritada uyni belgilash</button>
+        <button class="ghost sm" id="setMyHome">Joriy GPS → Uy</button>
+        <button class="ghost sm" id="clrTrack">Yoʻlni tozalash</button>
+        <button class="sm" id="center">Bemorni topish</button>
+      </div>
+    </div>
+    <div class="row" style="margin:12px 0"><label style="margin:0">Hudud radiusi:</label><input type="range" id="rad" min="100" max="3000" step="50" style="width:min(260px,100%)"><b id="radV"></b><span class="mut" id="tileMsg"></span></div>
+    <div class="map" id="bigmap"></div>
+  </div>
+</section>
+
+<!-- ODATLAR -->
+<section id="p-rout">
+  <div class="g2e">
+    <div class="card"><h2>Kunlik odatlar</h2><div class="mut" style="margin-bottom:10px">Odatdagi tartib kiritiladi. Tizim undan chetga chiqishlarni (kechasi tashqariga chiqish, uzoq qimirlamaslik) kuzatadi.</div>
+      <table class="tbl"><thead><tr><th>Vaqt</th><th>Odat</th><th>Joy</th><th></th></tr></thead><tbody id="routBody"></tbody></table>
+      <button class="sm" id="addRout" style="margin-top:10px">+ Odat qoʻshish</button>
+    </div>
+    <div class="card"><h3>Ogohlantirish qoidalari</h3>
+      <label>Tungi vaqt (bu oraliqda uydan chiqsa — xavf)</label>
+      <div class="row"><input type="time" id="nFrom" style="width:130px"> — <input type="time" id="nTo" style="width:130px"></div>
+      <label>Uzoq qimirlamaslik chegarasi (daqiqa)</label><input type="number" id="stillMin" min="15" max="600">
+      <label>Signal kelmasa ogohlantirish (daqiqa)</label><input type="number" id="lostSig" min="5" max="240">
+      <button class="sm" id="saveRules" style="margin-top:12px">Saqlash</button>
+      <h3 style="margin-top:20px">Bugungi tartib</h3><div class="tl" id="todayTl2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- YAQINLAR -->
+<section id="p-cont">
+  <div class="card"><h2>Yaqinlar</h2><div class="mut" style="margin-bottom:10px">Xavf holatida SMS va Telegram orqali xabar oladigan oila aʼzolari (5 tagacha).</div>
+    <table class="tbl"><thead><tr><th>Ism</th><th>Kimi</th><th>Telefon</th><th>Telegram</th><th>Xabar oladi</th><th></th></tr></thead><tbody id="contBody"></tbody></table>
+    <button class="sm" id="addCont" style="margin-top:10px">+ Yaqin qoʻshish</button>
+  </div>
+  <div class="card"><h3>Bemor kartasi</h3>
+    <div class="g2e"><div><label>Ism-familiyasi</label><input id="pName"><label>Yoshi</label><input id="pAge" type="number"><label>Telefon (qurilma SIM raqami)</label><input id="pPhone" type="tel"></div>
+    <div><label>Uy manzili</label><input id="pAddr"><label>Tibbiy eslatma (dori, holat)</label><textarea id="pNote" rows="3"></textarea><label>Agar topib olsangiz — notanish kishi uchun matn</label><input id="pFound"></div></div>
+    <button class="sm" id="savePat" style="margin-top:12px">Saqlash</button>
+  </div>
+</section>
+
+<!-- JURNAL -->
+<section id="p-log">
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>Voqealar jurnali</h2>
+    <div class="row"><select id="logF" style="width:180px"><option value="">Hammasi</option><option value="bad">Xavfli</option><option value="warn">Ogohlantirish</option><option value="ok">Oddiy</option></select><button class="ghost sm" id="csv">CSV yuklab olish</button><button class="bad sm" id="clrLog">Tozalash</button></div></div>
+    <div id="logList" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- AI -->
+<section id="p-ai">
+  <div class="card"><h2>AI yordamchi</h2><div class="mut">Savol bering: «Bugun dadam qayerlarga bordi?», «Bu hafta odatdan farqli nima boʻldi?». Javob jurnal va joylashuv asosida, faqat matnda.</div>
+    <div class="chips">
+      <button type="button" data-q="Bugun bemor qayerlarga bordi va hozir qayerda?">Bugun qayerlarga bordi?</button>
+      <button type="button" data-q="Oxirgi voqealar orasida xavfli holatlar bormi?">Xavfli holatlar bormi?</button>
+      <button type="button" data-q="Kunlik tartibga qanchalik rioya qilinyapti?">Kunlik tartib holati</button>
+    </div>
+    <div id="msgs"></div>
+    <div class="row" style="margin-top:10px"><input id="aq" placeholder="Savolingizni yozing…" style="flex:1"><button id="asend">Yuborish</button></div>
+  </div>
+</section>
+
+<!-- QURILMA -->
+<section id="p-dev">
+  <div class="g2e">
+    <div class="card"><h2>Qurilma (Android va kompyuter)</h2>
+      <div class="mut">Androidda <b>Telefon GPS</b> yoki <b>Bluetooth (ESP32 BLE)</b> orqali, kompyuterda esa <b>USB Serial</b> orqali ulaning.</div>
+      <div class="row" style="margin:12px 0">
+        <button id="gpsBtn">Telefon GPS ni yoqish</button>
+        <button class="ghost" id="bleBtn">Bluetooth (ESP32 BLE)</button>
+        <button class="ghost" id="serBtn">USB (Kompyuter)</button>
+        <span class="pill warn" id="devSt">Ulanmagan</span>
+      </div>
+      <label>Qurilmadan kelayotgan maʼlumot</label><pre id="serlog"></pre>
+      <label>Protokol</label>
+      <pre>Qurilma → dastur (har qator):
+GPS,40.38640,71.78640,87     kenglik, uzunlik, batareya %
+HR,74                        yurak urishi
+SOS                          tugma bosildi
+$GNRMC,...                   oddiy NMEA qatori ham qabul qilinadi
+
+Dastur → qurilma:
+SMS,+998901234567,Matn       A7670E orqali SMS yuborish</pre>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h3>ESP32 namuna kod (Arduino)</h3>
+        <div class="tabs">
+          <button class="ghost sm on" data-code="ble">Android BLE</button>
+          <button class="ghost sm" data-code="usb">USB Serial</button>
+        </div>
+      </div>
+<pre id="codeBle">// Android Chrome (Web Bluetooth NUS) uchun ESP32 BLE kodi
+#include &lt;BLEDevice.h&gt;
+#include &lt;BLEServer.h&gt;
+#include &lt;BLEUtils.h&gt;
+#include &lt;BLE2902.h&gt;
+#include &lt;TinyGPSPlus.h&gt;
+
+#define NUS_SVC "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
+#define NUS_RX  "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+#define NUS_TX  "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
+
+TinyGPSPlus gps;
+HardwareSerial GPSs(2), SIM(1);
+BLECharacteristic *pTx;
+const int SOS_BTN = 13;
+
+class RxCb : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) {
+    String s = c-&gt;getValue().c_str();
+    if (s.startsWith("SMS,")) {
+      int k = s.indexOf(',', 4);
+      SIM.println("AT+CMGS=\"" + s.substring(4, k) + "\"");
+      delay(300); SIM.print(s.substring(k + 1)); SIM.write(26);
+    }
+  }
+};
+
+void setup() {
+  GPSs.begin(9600, SERIAL_8N1, 16, 17);
+  SIM.begin(115200, SERIAL_8N1, 26, 27);
+  pinMode(SOS_BTN, INPUT_PULLUP);
+  SIM.println("AT+CMGF=1");
+  BLEDevice::init("Yoldosh-Bilakuzuk");
+  BLEServer *srv = BLEDevice::createServer();
+  BLEService *svc = srv-&gt;createService(NUS_SVC);
+  pTx = svc-&gt;createCharacteristic(NUS_TX, BLECharacteristic::PROPERTY_NOTIFY);
+  pTx-&gt;addDescriptor(new BLE2902());
+  svc-&gt;createCharacteristic(NUS_RX, BLECharacteristic::PROPERTY_WRITE)-&gt;setCallbacks(new RxCb());
+  svc-&gt;start();
+  srv-&gt;getAdvertising()-&gt;addServiceUUID(NUS_SVC);
+  srv-&gt;getAdvertising()-&gt;start();
+}
+void sendBLE(String msg) { pTx-&gt;setValue((msg + "\n").c_str()); pTx-&gt;notify(); }
+unsigned long t0 = 0;
+void loop() {
+  while (GPSs.available()) gps.encode(GPSs.read());
+  if (digitalRead(SOS_BTN) == LOW) { sendBLE("SOS"); delay(1500); }
+  if (millis() - t0 &gt; 5000 &amp;&amp; gps.location.isValid()) {
+    t0 = millis();
+    char buf[64];
+    snprintf(buf, sizeof(buf), "GPS,%.5f,%.5f,87", gps.location.lat(), gps.location.lng());
+    sendBLE(buf);
+  }
+}</pre>
+<pre id="codeUsb" style="display:none">#include &lt;TinyGPSPlus.h&gt;
+TinyGPSPlus gps;
+HardwareSerial GPSs(2), SIM(1);
+const int SOS_BTN = 13;
+
+void setup(){
+  Serial.begin(115200);
+  GPSs.begin(9600, SERIAL_8N1, 16, 17);   // GPS modul
+  SIM.begin(115200, SERIAL_8N1, 26, 27);  // A7670E
+  pinMode(SOS_BTN, INPUT_PULLUP);
+  SIM.println("AT+CMGF=1");               // SMS matn rejimi
+}
+void sendSMS(String num, String txt){
+  SIM.println("AT+CMGS=\"" + num + "\""); delay(300);
+  SIM.print(txt); SIM.write(26);          // Ctrl+Z
+}
+unsigned long t0 = 0;
+void loop(){
+  while (GPSs.available()) gps.encode(GPSs.read());
+  if (digitalRead(SOS_BTN) == LOW){ Serial.println("SOS"); delay(1500); }
+  if (millis() - t0 &gt; 5000 &amp;&amp; gps.location.isValid()){
+    t0 = millis();
+    Serial.printf("GPS,%.5f,%.5f,%d\n",
+      gps.location.lat(), gps.location.lng(), 87);
+  }
+  if (Serial.available()){
+    String s = Serial.readStringUntil('\n');
+    if (s.startsWith("SMS,")){
+      int c = s.indexOf(',', 4);
+      sendSMS(s.substring(4, c), s.substring(c + 1));
+    }
+  }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- SOZLAMALAR -->
+<section id="p-set">
+  <div class="g2e">
+    <div class="card"><h2>Sozlamalar</h2>
+      <label>Claude API kalit (AI yordamchi uchun)</label><div class="row"><input id="apiKey" type="password" placeholder="sk-ant-..." style="flex:1"><button class="ghost sm" id="showK">Koʻrsatish</button></div>
+      <label>Model</label><select id="model"><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (arzon)</option></select>
+      <div class="row" style="margin-top:12px"><button id="saveSet">Saqlash</button><button class="ghost" id="testApi">Tekshirish</button></div>
+      <p class="mut" id="apiMsg">Kalit faqat shu qurilmada saqlanadi.</p>
+    </div>
+    <div class="card"><h3>Rozilik va maxfiylik</h3>
+      <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="consent" style="width:auto;margin-top:4px"> Bemor (yoki uning qonuniy vakili) va oila aʼzolari joylashuvni kuzatishga rozilik berdi.</label>
+      <p class="mut" id="consentD"></p>
+      <ul class="mut" style="padding-left:18px">
+        <li>Joylashuv va jurnal faqat shu qurilmada (brauzer xotirasida) saqlanadi.</li>
+        <li>Maʼlumotni faqat «Yaqinlar» roʻyxatidagilar oladi.</li>
+        <li>AI yordamchiga savol berilganda jurnal matni Anthropic serveriga yuboriladi.</li>
+      </ul>
+      <div class="row"><button class="ghost sm" id="exportAll">Barcha maʼlumotni eksport</button><button class="sm bad" id="resetAll">Hammasini oʻchirish</button></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast"></div>
+
+<script src="lib/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
